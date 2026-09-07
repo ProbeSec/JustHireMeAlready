@@ -1,70 +1,70 @@
 # JustHireMeAlready
 
-Aplicación web para el seguimiento de candidaturas de empleo. Permite registrar, consultar, editar y filtrar las ofertas a las que te has postulado, con un panel visual del estado de cada proceso.
+App web para llevar el control de mis candidaturas de empleo. Registro las ofertas a las que me postulo, en qué estado está cada una, y las voy siguiendo desde un panel visual sin perderme entre mil correos y pestañas.
 
-Proyecto personal desarrollado para reforzar habilidades full-stack y prácticas de seguridad en el desarrollo de APIs.
+Proyecto personal para practicar desarrollo full-stack y, de paso, aplicar buenas prácticas de seguridad en una API real.
 
 ## Captura
 
 ![Panel de JustHireMeAlready](docs/dashboard.png)
 
-## Características
+## Qué hace
 
-- **CRUD completo** de candidaturas (crear, listar, editar, cambiar estado y borrar).
-- **Borrado lógico**: las candidaturas no se eliminan físicamente, se marcan como borradas (preparado para sincronización futura entre dispositivos).
-- **Dashboard** con contadores por estado (total, ofertas, entrevistas, rechazadas).
-- **API REST** documentada automáticamente (Swagger UI).
-- **Interfaz web** con tema oscuro, badges de estado por color y tabla filtrable.
+- **CRUD completo** de candidaturas: crear, listar, editar, cambiar estado y borrar.
+- **Borrado lógico**: las candidaturas no se borran de verdad, se marcan como eliminadas. Así queda todo listo para una futura sincronización entre dispositivos.
+- **Panel** con contadores por estado: total, ofertas, entrevistas y rechazadas de un vistazo.
+- **API REST** con documentación interactiva automática (Swagger UI).
+- **Interfaz** con tema oscuro, estados con badges de color y tabla filtrable.
 
-## Enfoque de seguridad
+## El lado de seguridad
 
-Al estar orientado a un perfil de ciberseguridad, el proyecto aplica varias buenas prácticas de forma deliberada:
+Como voy hacia ciberseguridad, quise cuidar este apartado a propósito:
 
-- **Validación de entrada en dos capas**: el modelo Pydantic (FastAPI) valida tipo y forma en la frontera de la API, y un `CHECK` en la base de datos actúa como última barrera. Ningún dato inválido llega a persistirse.
-- **Consultas parametrizadas** en toda la capa de datos, evitando cualquier riesgo de inyección SQL.
-- **CORS configurado con lista blanca** de orígenes, en lugar de permitir cualquier origen.
-- **Identificadores UUID** generados en servidor, no expuestos al cliente para su manipulación.
+- **Validación en dos capas**: FastAPI (con Pydantic) filtra tipo y formato en la puerta de la API, y un `CHECK` en la base de datos hace de última barrera. Si un dato no es válido, no llega a guardarse ni de casualidad.
+- **Consultas parametrizadas** en toda la capa de datos: cero hueco para inyección SQL.
+- **CORS con lista blanca** de orígenes concretos, nada de abrir la API a todo el mundo.
+- **UUIDs generados en el servidor**, para que el cliente no pueda trastear con los identificadores.
 
-## Stack tecnológico
+## Con qué está hecho
 
 - **Backend**: Python · FastAPI · SQLite
-- **Frontend**: HTML · CSS · JavaScript (vanilla)
+- **Frontend**: HTML · CSS · JavaScript (vanilla, sin frameworks)
 - **Servidor**: Uvicorn
 
-## Arquitectura
+## Cómo está montado
 
-El proyecto sigue una separación por capas:
+Separado por capas, cada una a lo suyo:
 
-- `backend/db.py` — capa de datos: todo el acceso a SQLite, aislado tras funciones. Único punto donde vive el SQL.
-- `backend/app.py` — capa de API: expone los endpoints REST y valida la entrada.
-- `frontend/` — interfaz web que consume la API vía `fetch`.
+- `backend/db.py` — la capa de datos. Todo el SQL vive aquí y solo aquí, escondido tras funciones.
+- `backend/app.py` — la API. Expone los endpoints y valida lo que entra.
+- `frontend/` — la interfaz, que habla con la API por `fetch`.
 
-## Instalación y uso
+## Cómo arrancarlo
 
-Requisitos: Python 3.13+
+Necesitas Python 3.13 o superior.
 
 ```bash
-# Clonar el repositorio
+# Clona el repo
 git clone https://github.com/ProbeSec/JustHireMeAlready.git
 cd JustHireMeAlready
 
-# Crear y activar el entorno virtual
+# Crea y activa el entorno virtual
 python -m venv venv
 .\venv\Scripts\activate        # Windows
 # source venv/bin/activate     # Linux/Mac
 
-# Instalar dependencias
+# Instala las dependencias
 pip install -r backend/requirements.txt
 
-# Arrancar el backend (desde la carpeta backend/)
+# Arranca el backend (desde la carpeta backend/)
 cd backend
 uvicorn app:app --reload
 ```
 
-La API quedará disponible en `http://127.0.0.1:8000` y su documentación interactiva en `http://127.0.0.1:8000/docs`.
+La API se queda en `http://127.0.0.1:8000` y su documentación en `http://127.0.0.1:8000/docs`.
 
-Para el frontend, abrir `frontend/index.html` (por ejemplo con la extensión Live Server de VSCode).
+Para el frontend, abre `frontend/index.html` (por ejemplo con la extensión Live Server de VSCode).
 
-## Estado del proyecto
+## Estado
 
-En desarrollo activo. Funcionalidad principal completa; pendiente de despliegue y mejoras de interfaz responsive.
+En desarrollo. Lo esencial ya funciona; queda desplegarlo y pulir la interfaz para móvil.
