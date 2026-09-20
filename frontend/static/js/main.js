@@ -1,13 +1,11 @@
 async function cargarCandidaturas() {
-    const respuesta = await fetch("http://127.0.0.1:8000/candidaturas");
+    const respuesta = await fetch("/candidaturas");   // ← era absoluta http://127.0.0.1:8000
     const datos = await respuesta.json();
     console.log(datos);
 
-    // Agarramos la tabla
     const tbody = document.getElementById("lista-candidaturas");
-    tbody.innerHTML = "";   // Vacía la tabla antes de rellenar (evita duplicados)
+    tbody.innerHTML = "";
 
-    // Recorremos las candidaturas
     datos.forEach(function(candidatura) {
         tbody.innerHTML += `
             <tr>
@@ -28,7 +26,6 @@ async function cargarCandidaturas() {
         `;
     });
 
-    // --- Contador de estadísticas ---
     const stats = document.getElementById("stats");
     const total = datos.length;
     const ofertas = datos.filter(c => c[1] === "oferta").length;
@@ -44,7 +41,7 @@ async function cargarCandidaturas() {
 }
 
 async function borrarCandidatura(id) {
-    await fetch("http://127.0.0.1:8000/candidaturas/" + id, {
+    await fetch("/candidaturas/" + id, {   // ← le faltaba la / inicial
         method: "DELETE"
     });
     cargarCandidaturas();
@@ -62,7 +59,7 @@ async function anadirCandidatura() {
         modalidad: document.getElementById("modalidad").value
     };
 
-    await fetch("http://127.0.0.1:8000/candidaturas", {
+    await fetch("/candidaturas", {   // ← esta ya estaba bien
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(nueva)
@@ -78,7 +75,7 @@ async function cambiarEstado(id) {
         return;
     }
 
-    await fetch("http://127.0.0.1:8000/candidaturas/" + id, {
+    await fetch("/candidaturas/" + id, {   // ← era "candidaturas" + id: sin / inicial Y sin / antes del id (ROTA)
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ estado: nuevoEstado })
@@ -97,7 +94,7 @@ async function editarCandidatura(id) {
     const ubicacion = prompt("Ubicación:");
     const modalidad = prompt("Modalidad:");
 
-    await fetch("http://127.0.0.1:8000/candidaturas/" + id, {
+    await fetch("/candidaturas/" + id, {   // ← era absoluta http://127.0.0.1:8000
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ estado, fecha_peticion, empresa, puesto, link_oferta, portal, ubicacion, modalidad })

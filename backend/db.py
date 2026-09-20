@@ -4,7 +4,8 @@ import uuid
 ## from platformdirs import user_data_dir
 
 def con_base_datos():
-    conn = sqlite3.connect("candidaturas.db")
+    ruta_bd = os.getenv("DB_PATH", "candidaturas.db")
+    conn = sqlite3.connect(ruta_bd)
     return conn
 
 # Función para inicializar la base de datos y crear la tabla si no existe
