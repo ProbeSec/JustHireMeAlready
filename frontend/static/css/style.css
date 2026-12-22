@@ -310,3 +310,112 @@ td a:hover {
     color: var(--rojo);
     font-size: 12px;
 }
+
+.comodin {
+    color: var(--tenue);
+    font-style: italic;
+}
+
+td {
+    overflow-wrap: anywhere;
+}
+
+/* --- Móvil y pantallas estrechas: cada fila es una tarjeta --- */
+@media (max-width: 900px) {
+    header button {
+        width: 100%;
+    }
+
+    #stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    form {
+        padding: 16px;
+    }
+
+    /* 16px evita que el móvil haga zoom al tocar un campo */
+    form input,
+    form select {
+        font-size: 16px;
+        min-height: 44px;
+    }
+
+    button,
+    .acciones button,
+    .estado-badge {
+        min-height: 44px;
+    }
+
+    .form-acciones button {
+        flex: 1;
+    }
+
+    .tabla-marco {
+        overflow: visible;
+        background: none;
+        border: none;
+    }
+
+    table,
+    tbody,
+    tr,
+    td {
+        display: block;
+    }
+
+    thead {
+        display: none;
+    }
+
+    tbody tr {
+        margin-bottom: 14px;
+        padding: 6px 14px 12px;
+        background-color: var(--panel);
+        border: 1px solid var(--borde);
+        border-radius: 12px;
+    }
+
+    td,
+    tbody tr:last-child td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        padding: 8px 0;
+        border-bottom: 1px solid #21262d;
+        text-align: right;
+        font-size: 14px;
+    }
+
+    td::before {
+        content: attr(data-label);
+        flex-shrink: 0;
+        color: var(--tenue);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    td a {
+        padding: 8px 0 8px 24px;
+    }
+
+    td.acciones,
+    tbody tr:last-child td.acciones {
+        justify-content: flex-end;
+        gap: 8px;
+        padding-bottom: 0;
+        border-bottom: none;
+    }
+
+    td.acciones::before {
+        content: none;
+    }
+
+    .acciones button {
+        flex: 1;
+        margin: 0;
+        font-size: 14px;
+    }
+}

@@ -54,19 +54,31 @@ function pintarFila(tbody, candidatura) {
     const [id, estado, fecha, empresa, puesto, link, portal, ubicacion, modalidad] = candidatura;
     const fila = tbody.insertRow();
 
-    function celda(contenido) {
+    function celda(etiqueta, contenido) {
         const td = fila.insertCell();
+        td.dataset.label = etiqueta;   // en móvil se muestra junto al valor
         td.append(contenido);   // append trata las cadenas como texto, nunca como HTML
         return td;
     }
 
-    celda(empresa);
-    celda(puesto);
-    celda(crearSelectorEstado(id, estado, empresa));
-    celda(fecha);
-    celda(ubicacion);
-    celda(modalidad);
-    celda(portal);
+    // Devuelve el valor o, si está vacío, un texto comodín atenuado
+    function oComodin(valor, comodin) {
+        if (valor.trim()) {
+            return valor;
+        }
+        const span = document.createElement("span");
+        span.className = "comodin";
+        span.textContent = comodin;
+        return span;
+    }
+
+    celda("Empresa", oComodin(empresa, "Sin empresa"));
+    celda("Puesto", oComodin(puesto, "Sin puesto"));
+    celda("Estado", crearSelectorEstado(id, estado, empresa));
+    celda("Fecha", oComodin(fecha, "Sin fecha"));
+    celda("Ubicación", oComodin(ubicacion, "No especificada"));
+    celda("Modalidad", oComodin(modalidad, "No especificada"));
+    celda("Portal", oComodin(portal, "No especificado"));
 
     // Solo se crea el enlace si es http o https
     if (/^https?:\/\//i.test(link)) {
@@ -75,12 +87,12 @@ function pintarFila(tbody, candidatura) {
         a.target = "_blank";
         a.rel = "noopener noreferrer";
         a.textContent = "Ver";
-        celda(a);
+        celda("Link", a);
     } else {
-        celda("—");
+        celda("Link", oComodin("", "Sin enlace"));
     }
 
-    const acciones = celda("");
+    const acciones = celda("Acciones", "");
     acciones.className = "acciones";
     pintarAcciones(acciones, candidatura);
 }
