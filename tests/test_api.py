@@ -21,7 +21,7 @@ VALIDA = {
     "empresa": "Empresa Inventada",
     "puesto": "Analista de Pruebas",
     "link_oferta": "https://example.com/oferta",
-    "portal": "Portal Falso",
+    "portal": "LinkedIn",
     "ubicacion": "Ciudad Ficticia",
     "modalidad": "Remoto",
 }
@@ -109,13 +109,29 @@ class PruebasApi(unittest.TestCase):
 
     def test_longitud_maxima(self):
         base_link = "https://example.com/"
-        for campo in ("empresa", "puesto", "portal", "ubicacion", "modalidad"):
+        for campo in ("empresa", "puesto", "ubicacion"):
             self.assertEqual(self.pedir("POST", "/candidaturas", {**VALIDA, campo: "a" * 100})[0], 200, campo)
             self.assertEqual(self.pedir("POST", "/candidaturas", {**VALIDA, campo: "a" * 101})[0], 422, campo)
         link = base_link + "a" * (2000 - len(base_link))
         self.assertEqual(self.pedir("POST", "/candidaturas", {**VALIDA, "link_oferta": link})[0], 200)
         self.comprobar_rechazo(link_oferta=link + "a")
         self.comprobar_rechazo(empresa="a" * 101)
+
+    def test_portal_y_modalidad_solo_de_la_lista(self):
+        listas = {
+            "portal": ("", "LinkedIn", "InfoJobs", "Indeed", "TecnoEmpleo", "Web de la empresa", "Otro"),
+            "modalidad": ("", "Remoto", "Híbrido", "Presencial"),
+        }
+        id = self.crear()
+        for campo, opciones in listas.items():
+            for valor in opciones:
+                datos = {**VALIDA, campo: valor}
+                self.assertEqual(self.pedir("POST", "/candidaturas", datos)[0], 200, valor)
+                self.assertEqual(self.pedir("PATCH", f"/candidaturas/{id}", datos)[0], 200, valor)
+        self.comprobar_rechazo(portal="Portal Inventado")
+        self.comprobar_rechazo(portal="linkedin")
+        self.comprobar_rechazo(modalidad="A distancia")
+        self.comprobar_rechazo(modalidad="Hibrido")
 
     def test_id_existente(self):
         id = self.crear()

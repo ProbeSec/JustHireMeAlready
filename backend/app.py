@@ -16,6 +16,10 @@ class EstadoEnum(str, Enum):
     rechazada = "rechazada"
     pendiente = "pendiente"
 
+# Valores admitidos (los mismos que los desplegables de index.html); vacío = sin especificar
+PORTALES = ("", "LinkedIn", "InfoJobs", "Indeed", "TecnoEmpleo", "Web de la empresa", "Otro")
+MODALIDADES = ("", "Remoto", "Híbrido", "Presencial")
+
 # Longitud máxima, contada después de recortar los espacios
 MAX_TEXTO = 100
 MAX_LINK = 2000
@@ -46,6 +50,20 @@ class CandidaturaNueva(BaseModel):
     def validar_link(cls, valor):
         if valor and not valor.lower().startswith(("http://", "https://")):
             raise ValueError("el link debe empezar por http:// o https://")
+        return valor
+
+    @field_validator("portal")
+    @classmethod
+    def validar_portal(cls, valor):
+        if valor not in PORTALES:
+            raise ValueError("el portal debe ser uno de: " + ", ".join(PORTALES[1:]) + " (o vacío)")
+        return valor
+
+    @field_validator("modalidad")
+    @classmethod
+    def validar_modalidad(cls, valor):
+        if valor not in MODALIDADES:
+            raise ValueError("la modalidad debe ser una de: " + ", ".join(MODALIDADES[1:]) + " (o vacía)")
         return valor
 
 class EstadoUpdate(BaseModel):

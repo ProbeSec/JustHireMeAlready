@@ -18,6 +18,10 @@ from mcp_types import ToolAnnotations
 # Mismos valores que EstadoEnum (backend/app.py)
 Estado = Literal["enviada", "contactado", "entrevista", "oferta", "rechazada", "pendiente"]
 
+# Mismos valores que PORTALES y MODALIDADES (backend/app.py); vacío = sin especificar
+Portal = Literal["", "LinkedIn", "InfoJobs", "Indeed", "TecnoEmpleo", "Web de la empresa", "Otro"]
+Modalidad = Literal["", "Remoto", "Híbrido", "Presencial"]
+
 # La API devuelve cada fila como un array: este es el orden de las columnas (backend/db.py)
 COLUMNAS = ("id", "estado", "fecha_peticion", "empresa", "puesto",
             "link_oferta", "portal", "ubicacion", "modalidad")
@@ -110,9 +114,9 @@ def anadir_candidatura(
     fecha_peticion: str,
     estado: Estado = "enviada",
     link_oferta: str = "",
-    portal: str = "",
+    portal: Portal = "",
     ubicacion: str = "",
-    modalidad: str = "",
+    modalidad: Modalidad = "",
 ) -> str:
     llamar_api("POST", "/candidaturas", {
         "estado": estado,
@@ -136,9 +140,9 @@ def editar_candidatura(
     empresa: str | None = None,
     puesto: str | None = None,
     link_oferta: str | None = None,
-    portal: str | None = None,
+    portal: Portal | None = None,
     ubicacion: str | None = None,
-    modalidad: str | None = None,
+    modalidad: Modalidad | None = None,
 ) -> dict:
     nuevos = {
         "fecha_peticion": fecha_peticion,

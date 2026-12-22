@@ -105,6 +105,23 @@ class PruebasMcp(unittest.IsolatedAsyncioTestCase):
             await self.falla(c, "422", "editar_candidatura", id=id, link_oferta="javascript:alert(1)")
             await self.falla(c, "ningún campo", "editar_candidatura", id=id)
 
+    async def test_portal_y_modalidad_solo_de_la_lista(self):
+        async with cliente(self.url) as c:
+            id = await self.crear(c)
+            await self.correcto(c, "editar_candidatura", id=id, portal="Web de la empresa", modalidad="Híbrido")
+            antes = await self.ver(c, id)
+            self.assertEqual((antes["portal"], antes["modalidad"]), ("Web de la empresa", "Híbrido"))
+            for campo, valor in (("portal", "Portal Inventado"), ("modalidad", "Hibrido")):
+                await self.falla(c, campo, "editar_candidatura", id=id, **{campo: valor})
+                await self.falla(c, campo, "anadir_candidatura", empresa="Otra Ficticia", puesto="Analista",
+                                 fecha_peticion="2026-12-01", **{campo: valor})
+            self.assertEqual(await self.ver(c, id), antes)
+            self.assertNotIn("Otra Ficticia", await self.correcto(c, "listar_candidaturas"))
+
+            await self.correcto(c, "editar_candidatura", id=id, portal="", modalidad="")
+            despues = await self.ver(c, id)
+            self.assertEqual((despues["portal"], despues["modalidad"]), ("", ""))
+
     async def test_eliminar_exige_que_coincidan_id_y_empresa(self):
         async with cliente(self.url) as c:
             id = await self.crear(c)
