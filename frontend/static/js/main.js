@@ -208,10 +208,22 @@ function validarFormulario() {
 
 // --- Formulario desplegable (alta y edición) ---
 
+// Un portal guardado que no está en la lista se añade como opción, para no perderlo al editar
+function prepararPortal(valor) {
+    const selector = document.getElementById("portal");
+    selector.querySelectorAll("[data-guardado]").forEach(opcion => opcion.remove());
+    if (valor && !Array.from(selector.options).some(opcion => opcion.value === valor)) {
+        const opcion = new Option(valor, valor);
+        opcion.dataset.guardado = "";
+        selector.add(opcion);
+    }
+}
+
 function abrirFormulario(candidatura) {
     formulario.reset();
     limpiarErrores();
     idEnEdicion = candidatura ? candidatura[0] : null;
+    prepararPortal(candidatura ? candidatura[6] : "");
 
     if (candidatura) {
         // Las columnas 1 a 8 de la fila siguen el mismo orden que CAMPOS
