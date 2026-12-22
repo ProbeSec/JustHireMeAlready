@@ -4,26 +4,51 @@ async function cargarCandidaturas() {
     console.log(datos);
 
     const tbody = document.getElementById("lista-candidaturas");
-    tbody.innerHTML = "";
+    tbody.replaceChildren();
 
     datos.forEach(function(candidatura) {
-        tbody.innerHTML += `
-            <tr>
-                <td>${candidatura[3]}</td>
-                <td>${candidatura[4]}</td>
-                <td><span class="estado-badge estado-${candidatura[1]}">${candidatura[1]}</span></td>
-                <td>${candidatura[2]}</td>
-                <td>${candidatura[7]}</td>
-                <td>${candidatura[8]}</td>
-                <td>${candidatura[6]}</td>
-                <td><a href="${candidatura[5]}" target="_blank">Ver</a></td>
-                <td>
-                    <button onclick="borrarCandidatura('${candidatura[0]}')">Borrar</button>
-                    <button onclick="cambiarEstado('${candidatura[0]}')">Estado</button>
-                    <button onclick="editarCandidatura('${candidatura[0]}')">Editar</button>
-                </td>
-            </tr>
-        `;
+        const [id, estado, fecha, empresa, puesto, link, portal, ubicacion, modalidad] = candidatura;
+        const fila = tbody.insertRow();
+
+        function celda(contenido) {
+            const td = fila.insertCell();
+            td.append(contenido);   // append trata las cadenas como texto, nunca como HTML
+            return td;
+        }
+
+        celda(empresa);
+        celda(puesto);
+
+        const badge = document.createElement("span");
+        badge.className = "estado-badge estado-" + estado;
+        badge.textContent = estado;
+        celda(badge);
+
+        celda(fecha);
+        celda(ubicacion);
+        celda(modalidad);
+        celda(portal);
+
+        // Solo se crea el enlace si es http o https
+        if (/^https?:\/\//i.test(link)) {
+            const a = document.createElement("a");
+            a.href = link;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            a.textContent = "Ver";
+            celda(a);
+        } else {
+            celda("—");
+        }
+
+        const acciones = celda("");
+        [["Borrar", borrarCandidatura], ["Estado", cambiarEstado], ["Editar", editarCandidatura]]
+            .forEach(function([texto, accion]) {
+                const boton = document.createElement("button");
+                boton.textContent = texto;
+                boton.onclick = () => accion(id);
+                acciones.append(boton, " ");   // el espacio mantiene la separación entre botones
+            });
     });
 
     const stats = document.getElementById("stats");
