@@ -1,133 +1,217 @@
+const ESTADOS = ["enviada", "contactado", "entrevista", "oferta", "rechazada", "pendiente"];
+const CAMPOS = ["estado", "fecha_peticion", "empresa", "puesto", "link_oferta", "portal", "ubicacion", "modalidad"];
+
+const formulario = document.getElementById("form-candidatura");
+const btnNueva = document.getElementById("btn-nueva");
+const aviso = document.getElementById("aviso");
+
+let idEnEdicion = null;   // null = el formulario está en modo alta
+
+// --- Comunicación con la API ---
+
+// Hace la petición y, si falla, muestra el aviso y devuelve null
+async function pedir(url, opciones) {
+    aviso.hidden = true;
+    try {
+        const respuesta = await fetch(url, opciones);
+        if (!respuesta.ok) {
+            throw new Error("error " + respuesta.status);
+        }
+        return respuesta;
+    } catch (error) {
+        aviso.textContent = "No se ha podido completar la operación (" + error.message + ").";
+        aviso.hidden = false;
+        return null;
+    }
+}
+
+function enviar(url, metodo, datos) {
+    return pedir(url, {
+        method: metodo,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(datos)
+    });
+}
+
+// --- Listado ---
+
 async function cargarCandidaturas() {
-    const respuesta = await fetch("/candidaturas");   // ← era absoluta http://127.0.0.1:8000
+    const respuesta = await pedir("/candidaturas");
+    if (!respuesta) {
+        return;
+    }
     const datos = await respuesta.json();
-    console.log(datos);
 
     const tbody = document.getElementById("lista-candidaturas");
     tbody.replaceChildren();
+    datos.forEach(candidatura => pintarFila(tbody, candidatura));
+    document.getElementById("vacio").hidden = datos.length > 0;
 
-    datos.forEach(function(candidatura) {
-        const [id, estado, fecha, empresa, puesto, link, portal, ubicacion, modalidad] = candidatura;
-        const fila = tbody.insertRow();
+    pintarEstadisticas(datos);
+}
 
-        function celda(contenido) {
-            const td = fila.insertCell();
-            td.append(contenido);   // append trata las cadenas como texto, nunca como HTML
-            return td;
-        }
+function pintarFila(tbody, candidatura) {
+    const [id, estado, fecha, empresa, puesto, link, portal, ubicacion, modalidad] = candidatura;
+    const fila = tbody.insertRow();
 
-        celda(empresa);
-        celda(puesto);
+    function celda(contenido) {
+        const td = fila.insertCell();
+        td.append(contenido);   // append trata las cadenas como texto, nunca como HTML
+        return td;
+    }
 
-        const badge = document.createElement("span");
-        badge.className = "estado-badge estado-" + estado;
-        badge.textContent = estado;
-        celda(badge);
+    celda(empresa);
+    celda(puesto);
+    celda(crearSelectorEstado(id, estado, empresa));
+    celda(fecha);
+    celda(ubicacion);
+    celda(modalidad);
+    celda(portal);
 
-        celda(fecha);
-        celda(ubicacion);
-        celda(modalidad);
-        celda(portal);
+    // Solo se crea el enlace si es http o https
+    if (/^https?:\/\//i.test(link)) {
+        const a = document.createElement("a");
+        a.href = link;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = "Ver";
+        celda(a);
+    } else {
+        celda("—");
+    }
 
-        // Solo se crea el enlace si es http o https
-        if (/^https?:\/\//i.test(link)) {
-            const a = document.createElement("a");
-            a.href = link;
-            a.target = "_blank";
-            a.rel = "noopener noreferrer";
-            a.textContent = "Ver";
-            celda(a);
+    const acciones = celda("");
+    acciones.className = "acciones";
+    pintarAcciones(acciones, candidatura);
+}
+
+// Desplegable con aspecto de etiqueta: al elegir un estado se guarda
+function crearSelectorEstado(id, estado, empresa) {
+    const selector = document.createElement("select");
+    selector.className = "estado-badge estado-" + estado;
+    selector.setAttribute("aria-label", "Estado de " + empresa);
+    ESTADOS.forEach(valor => selector.add(new Option(valor, valor)));
+    selector.value = estado;
+
+    selector.onchange = async function() {
+        selector.disabled = true;
+        await enviar("/candidaturas/" + id, "PUT", { estado: selector.value });
+        await cargarCandidaturas();   // si falló, vuelve a verse el estado guardado
+        selector.disabled = false;
+    };
+    return selector;
+}
+
+function crearBoton(texto, clase, accion) {
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.textContent = texto;
+    boton.className = clase;
+    boton.onclick = accion;
+    return boton;
+}
+
+function pintarAcciones(celda, candidatura) {
+    celda.replaceChildren(
+        crearBoton("Editar", "", () => abrirFormulario(candidatura)),
+        crearBoton("Borrar", "peligro", () => pedirConfirmacion(celda, candidatura))
+    );
+}
+
+// Confirmación dentro de la propia fila
+function pedirConfirmacion(celda, candidatura) {
+    const id = candidatura[0];
+    const pregunta = document.createElement("span");
+    pregunta.textContent = "¿Borrar?";
+
+    const cancelar = crearBoton("No", "", () => pintarAcciones(celda, candidatura));
+    const confirmar = crearBoton("Sí, borrar", "peligro", async function() {
+        confirmar.disabled = true;
+        if (await pedir("/candidaturas/" + id, { method: "DELETE" })) {
+            if (idEnEdicion === id) {
+                cerrarFormulario();
+            }
+            await cargarCandidaturas();
         } else {
-            celda("—");
+            pintarAcciones(celda, candidatura);
         }
-
-        const acciones = celda("");
-        [["Borrar", borrarCandidatura], ["Estado", cambiarEstado], ["Editar", editarCandidatura]]
-            .forEach(function([texto, accion]) {
-                const boton = document.createElement("button");
-                boton.textContent = texto;
-                boton.onclick = () => accion(id);
-                acciones.append(boton, " ");   // el espacio mantiene la separación entre botones
-            });
     });
 
-    const stats = document.getElementById("stats");
-    const total = datos.length;
-    const ofertas = datos.filter(c => c[1] === "oferta").length;
-    const entrevistas = datos.filter(c => c[1] === "entrevista").length;
-    const rechazadas = datos.filter(c => c[1] === "rechazada").length;
+    celda.replaceChildren(pregunta, confirmar, cancelar);
+    cancelar.focus();
+}
 
-    stats.innerHTML = `
-        <div class="stat"><div class="num">${total}</div><div class="label">Total</div></div>
-        <div class="stat"><div class="num">${ofertas}</div><div class="label">Ofertas</div></div>
-        <div class="stat"><div class="num">${entrevistas}</div><div class="label">Entrevistas</div></div>
-        <div class="stat"><div class="num">${rechazadas}</div><div class="label">Rechazadas</div></div>
+function pintarEstadisticas(datos) {
+    const contar = estado => datos.filter(c => c[1] === estado).length;
+
+    document.getElementById("stats").innerHTML = `
+        <div class="stat"><div class="num">${datos.length}</div><div class="label">Total</div></div>
+        <div class="stat stat-oferta"><div class="num">${contar("oferta")}</div><div class="label">Ofertas</div></div>
+        <div class="stat stat-entrevista"><div class="num">${contar("entrevista")}</div><div class="label">Entrevistas</div></div>
+        <div class="stat stat-rechazada"><div class="num">${contar("rechazada")}</div><div class="label">Rechazadas</div></div>
     `;
 }
 
-async function borrarCandidatura(id) {
-    await fetch("/candidaturas/" + id, {   // ← le faltaba la / inicial
-        method: "DELETE"
-    });
-    cargarCandidaturas();
-}
+// --- Formulario desplegable (alta y edición) ---
 
-async function anadirCandidatura() {
-    const nueva = {
-        estado: document.getElementById("estado").value,
-        fecha_peticion: document.getElementById("fecha_peticion").value,
-        empresa: document.getElementById("empresa").value,
-        puesto: document.getElementById("puesto").value,
-        link_oferta: document.getElementById("link_oferta").value,
-        portal: document.getElementById("portal").value,
-        ubicacion: document.getElementById("ubicacion").value,
-        modalidad: document.getElementById("modalidad").value
-    };
+function abrirFormulario(candidatura) {
+    formulario.reset();
+    idEnEdicion = candidatura ? candidatura[0] : null;
 
-    await fetch("/candidaturas", {   // ← esta ya estaba bien
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(nueva)
-    });
-
-    cargarCandidaturas();
-}
-
-async function cambiarEstado(id) {
-    const nuevoEstado = prompt("Nuevo estado (enviada/contactado/entrevista/oferta/rechazada/pendiente):");
-
-    if (nuevoEstado === null) {
-        return;
+    if (candidatura) {
+        // Las columnas 1 a 8 de la fila siguen el mismo orden que CAMPOS
+        CAMPOS.forEach((campo, i) => document.getElementById(campo).value = candidatura[i + 1]);
     }
 
-    await fetch("/candidaturas/" + id, {   // ← era "candidaturas" + id: sin / inicial Y sin / antes del id (ROTA)
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ estado: nuevoEstado })
-    });
-
-    cargarCandidaturas();
+    document.getElementById("form-titulo").textContent = candidatura ? "Editar candidatura" : "Nueva candidatura";
+    document.getElementById("btn-guardar").textContent = candidatura ? "Guardar cambios" : "Añadir";
+    formulario.hidden = false;
+    btnNueva.setAttribute("aria-expanded", "true");
+    formulario.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    document.getElementById("empresa").focus({ preventScroll: true });
 }
 
-async function editarCandidatura(id) {
-    const estado = prompt("Estado (enviada/contactado/entrevista/oferta/rechazada/pendiente):");
-    const fecha_peticion = prompt("Fecha (AAAA-MM-DD):");
-    const empresa = prompt("Empresa:");
-    const puesto = prompt("Puesto:");
-    const link_oferta = prompt("Link:");
-    const portal = prompt("Portal:");
-    const ubicacion = prompt("Ubicación:");
-    const modalidad = prompt("Modalidad:");
-
-    await fetch("/candidaturas/" + id, {   // ← era absoluta http://127.0.0.1:8000
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ estado, fecha_peticion, empresa, puesto, link_oferta, portal, ubicacion, modalidad })
-    });
-
-    cargarCandidaturas();
+function cerrarFormulario() {
+    formulario.hidden = true;
+    formulario.reset();
+    idEnEdicion = null;
+    btnNueva.setAttribute("aria-expanded", "false");
 }
 
-document.getElementById("btn-anadir").onclick = anadirCandidatura;
+async function guardarCandidatura(evento) {
+    evento.preventDefault();
+
+    const datos = {};
+    CAMPOS.forEach(campo => datos[campo] = document.getElementById(campo).value);
+
+    const boton = document.getElementById("btn-guardar");
+    boton.disabled = true;   // evita altas duplicadas por doble clic
+    const respuesta = idEnEdicion
+        ? await enviar("/candidaturas/" + idEnEdicion, "PATCH", datos)
+        : await enviar("/candidaturas", "POST", datos);
+    boton.disabled = false;
+
+    if (respuesta) {
+        cerrarFormulario();
+        await cargarCandidaturas();
+    }
+}
+
+btnNueva.onclick = function() {
+    // Si está abierto en modo alta, el botón lo pliega
+    if (!formulario.hidden && idEnEdicion === null) {
+        cerrarFormulario();
+    } else {
+        abrirFormulario(null);
+    }
+};
+document.getElementById("btn-cancelar").onclick = cerrarFormulario;
+formulario.onsubmit = guardarCandidatura;
+formulario.onkeydown = evento => {
+    if (evento.key === "Escape") {
+        cerrarFormulario();
+        btnNueva.focus();
+    }
+};
 
 cargarCandidaturas();
