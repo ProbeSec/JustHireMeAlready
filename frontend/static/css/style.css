@@ -205,39 +205,86 @@ button.peligro:hover {
     color: var(--rojo);
 }
 
-/* --- Tabla --- */
-.tabla-marco {
-    overflow-x: auto;   /* en pantallas estrechas se desplaza en horizontal */
+/* --- Listado: una tarjeta por candidatura --- */
+/* El HTML sigue siendo una tabla; las celdas van en orden: empresa, puesto, estado,
+   fecha, ubicación, modalidad, portal, link y acciones */
+table, tbody {
+    display: block;
+}
+
+thead {
+    display: none;
+}
+
+tbody {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+    gap: 16px;
+    align-items: start;   /* sin estirar: no quedan huecos dentro */
+}
+
+tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-content: start;
+    grid-template-areas:
+        "estado    fecha"
+        "empresa   empresa"
+        "puesto    puesto"
+        "ubicacion modalidad"
+        "portal    portal"
+        "link      acciones";
+    gap: 2px 14px;
+    padding: 14px 16px;
     background-color: var(--panel);
     border: 1px solid var(--borde);
-    border-radius: 12px;
+    border-radius: 14px;
+    transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
 }
 
-table {
-    width: 100%;
-    border-collapse: collapse;
+tbody tr:hover {
+    border-color: #1f6feb99;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px #00000059;
 }
 
-th, td {
-    padding: 12px 14px;
-    text-align: left;
-    border-bottom: 1px solid #21262d;
+td {
+    display: block;
     font-size: 13px;
 }
 
-th {
+td:nth-child(1) { grid-area: empresa; margin-top: 8px; font-size: 17px; font-weight: 700; color: #f0f6fc; line-height: 1.35; }
+td:nth-child(2) { grid-area: puesto; margin-bottom: 8px; font-size: 14px; color: var(--tenue); }
+td:nth-child(3) { grid-area: estado; align-self: center; }
+td:nth-child(4) { grid-area: fecha; align-self: center; text-align: right; font-size: 12px; color: var(--tenue); }
+td:nth-child(5) { grid-area: ubicacion; }
+td:nth-child(6) { grid-area: modalidad; }
+td:nth-child(7) { grid-area: portal; margin-top: 4px; }
+td:nth-child(8) { grid-area: link; }
+td:nth-child(9) { grid-area: acciones; }
+
+/* Etiqueta encima de cada dato secundario */
+td:nth-child(n+5):nth-child(-n+7)::before {
+    content: attr(data-label);
+    display: block;
     color: var(--tenue);
-    font-size: 11px;
+    font-size: 10px;
     text-transform: uppercase;
     letter-spacing: 1px;
 }
 
-tbody tr:hover {
-    background-color: #1c2128;
+/* Pie de la tarjeta: enlace a la izquierda y acciones a la derecha */
+td:nth-child(8),
+td:nth-child(9) {
+    display: flex;
+    align-items: center;
+    margin-top: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--borde);
 }
 
-tbody tr:last-child td {
-    border-bottom: none;
+td:nth-child(8) {
+    margin-right: -14px;   /* cubre el hueco para que la línea sea continua */
 }
 
 td a {
@@ -251,17 +298,17 @@ td a:hover {
 }
 
 .acciones {
-    white-space: nowrap;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
 }
 
 .acciones button {
     padding: 4px 10px;
     font-size: 12px;
-    margin-right: 6px;
 }
 
 .acciones span {
-    margin-right: 8px;
     color: var(--rojo);
 }
 
@@ -320,6 +367,74 @@ td {
     overflow-wrap: anywhere;
 }
 
+/* --- Acabados --- */
+header {
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--borde);
+}
+
+.stat {
+    background-image: linear-gradient(135deg, #ffffff08, transparent 60%);
+    transition: transform 0.15s, border-color 0.15s;
+}
+
+.stat:hover {
+    transform: translateY(-2px);
+}
+
+.stat-oferta .num     { color: #3fb950; }
+.stat-entrevista .num { color: #e3b341; }
+.stat-rechazada .num  { color: var(--rojo); }
+
+/* Todos los campos con la misma altura y el mismo comportamiento */
+form input,
+form select {
+    height: 40px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+form input:hover,
+form select:hover {
+    border-color: #484f58;
+}
+
+form input:focus,
+form select:focus {
+    border-color: var(--azul);
+    box-shadow: 0 0 0 3px #1f6feb40;
+}
+
+/* Flecha propia para que los desplegables se distingan de los campos de texto */
+form select {
+    appearance: none;
+    padding-right: 34px;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%238b949e' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+}
+
+form label:has(#link_oferta) {
+    grid-column: 1 / -1;
+}
+
+button.principal {
+    box-shadow: 0 4px 14px #1f6feb40;
+}
+
+td a {
+    display: inline-block;
+    padding: 3px 12px;
+    border: 1px solid #1f6feb66;
+    border-radius: 12px;
+    font-size: 12px;
+}
+
+td a:hover {
+    background-color: #1f6feb33;
+    text-decoration: none;
+}
+
 /* --- Móvil y pantallas estrechas: cada fila es una tarjeta --- */
 @media (max-width: 900px) {
     header button {
@@ -351,71 +466,4 @@ td {
         flex: 1;
     }
 
-    .tabla-marco {
-        overflow: visible;
-        background: none;
-        border: none;
-    }
-
-    table,
-    tbody,
-    tr,
-    td {
-        display: block;
-    }
-
-    thead {
-        display: none;
-    }
-
-    tbody tr {
-        margin-bottom: 14px;
-        padding: 6px 14px 12px;
-        background-color: var(--panel);
-        border: 1px solid var(--borde);
-        border-radius: 12px;
-    }
-
-    td,
-    tbody tr:last-child td {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 16px;
-        padding: 8px 0;
-        border-bottom: 1px solid #21262d;
-        text-align: right;
-        font-size: 14px;
-    }
-
-    td::before {
-        content: attr(data-label);
-        flex-shrink: 0;
-        color: var(--tenue);
-        font-size: 11px;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-    }
-
-    td a {
-        padding: 8px 0 8px 24px;
-    }
-
-    td.acciones,
-    tbody tr:last-child td.acciones {
-        justify-content: flex-end;
-        gap: 8px;
-        padding-bottom: 0;
-        border-bottom: none;
-    }
-
-    td.acciones::before {
-        content: none;
-    }
-
-    .acciones button {
-        flex: 1;
-        margin: 0;
-        font-size: 14px;
-    }
 }
