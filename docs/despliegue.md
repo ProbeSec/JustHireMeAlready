@@ -40,11 +40,11 @@ sudo iptables -S DOCKER-USER > ~/antes-docker-user.txt
 En tu PC, haz commit y push de los cambios (sin eso, el VPS clonaría la versión antigua). Después, en el VPS:
 
 ```bash
-git clone -b con-claude https://github.com/ProbeSec/JustHireMeAlready.git
+git clone https://github.com/ProbeSec/JustHireMeAlready.git
 cd JustHireMeAlready
 ```
 
-Si ya has fusionado la rama en `main`, quita `-b con-claude`. Todos los comandos `sudo docker compose` se ejecutan desde esta carpeta.
+Todos los comandos `sudo docker compose` se ejecutan desde esta carpeta.
 
 ## 3. Configurar
 
@@ -259,7 +259,7 @@ sudo docker compose up -d --build
 
 Los datos siguen en el volumen. Si la versión nueva cambió el esquema de la base de datos, restaura además la copia (paso 8).
 
-Git queda en modo *detached HEAD*. Antes de volver a actualizar, regresa a la rama con `git switch con-claude` (o `main`, si ya la has fusionado).
+Git queda en modo *detached HEAD*. Antes de volver a actualizar, regresa a la rama con `git switch main`.
 
 ## 10. Deshacer el despliegue
 

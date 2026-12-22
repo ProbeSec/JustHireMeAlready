@@ -99,4 +99,4 @@ Ten en cuenta que las candidaturas que Claude consulte se envían a Anthropic co
 
 ## Estado
 
-En desarrollo. Lo esencial ya funciona; queda desplegarlo y pulir la interfaz para móvil.
+En desarrollo. Lo esencial ya funciona y la app está desplegada en un VPS privado; queda pulir la interfaz para móvil.
