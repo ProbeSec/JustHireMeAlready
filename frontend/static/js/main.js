@@ -4,8 +4,10 @@ const CAMPOS = ["estado", "fecha_peticion", "empresa", "puesto", "link_oferta", 
 const formulario = document.getElementById("form-candidatura");
 const btnNueva = document.getElementById("btn-nueva");
 const aviso = document.getElementById("aviso");
+const buscador = document.getElementById("buscador");
 
 let idEnEdicion = null;   // null = el formulario está en modo alta
+let estadoFiltrado = null;   // null = se muestran todos los estados
 
 // --- Comunicación con la API ---
 
@@ -45,14 +47,40 @@ async function cargarCandidaturas() {
     const tbody = document.getElementById("lista-candidaturas");
     tbody.replaceChildren();
     datos.forEach(candidatura => pintarFila(tbody, candidatura));
-    document.getElementById("vacio").hidden = datos.length > 0;
 
     pintarEstadisticas(datos);
+    aplicarFiltros();
+}
+
+// Sin mayúsculas ni tildes, para que "telefonica" encuentre "Telefónica"
+function normalizar(texto) {
+    return texto.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
+}
+
+// Oculta las tarjetas que no cumplen la búsqueda y el estado elegido
+function aplicarFiltros() {
+    const busqueda = normalizar(buscador.value);
+    const filas = Array.from(document.getElementById("lista-candidaturas").rows);
+
+    filas.forEach(fila => {
+        fila.hidden = !normalizar(fila.dataset.empresa).includes(busqueda)
+            || (estadoFiltrado !== null && fila.dataset.estado !== estadoFiltrado);
+    });
+
+    document.querySelectorAll("#stats [data-estado]").forEach(boton => {
+        boton.setAttribute("aria-pressed", String(boton.dataset.estado === estadoFiltrado));
+    });
+
+    const vacio = document.getElementById("vacio");
+    vacio.textContent = filas.length ? "Ninguna candidatura coincide con el filtro." : "Todavía no hay candidaturas.";
+    vacio.hidden = filas.some(fila => !fila.hidden);
 }
 
 function pintarFila(tbody, candidatura) {
     const [id, estado, fecha, empresa, puesto, link, portal, ubicacion, modalidad] = candidatura;
     const fila = tbody.insertRow();
+    fila.dataset.empresa = empresa;
+    fila.dataset.estado = estado;
 
     function celda(etiqueta, contenido) {
         const td = fila.insertCell();
@@ -156,12 +184,33 @@ function pedirConfirmacion(celda, candidatura) {
 function pintarEstadisticas(datos) {
     const contar = estado => datos.filter(c => c[1] === estado).length;
 
-    document.getElementById("stats").innerHTML = `
-        <div class="stat"><div class="num">${datos.length}</div><div class="label">Total</div></div>
-        <div class="stat stat-oferta"><div class="num">${contar("oferta")}</div><div class="label">Ofertas</div></div>
-        <div class="stat stat-entrevista"><div class="num">${contar("entrevista")}</div><div class="label">Entrevistas</div></div>
-        <div class="stat stat-rechazada"><div class="num">${contar("rechazada")}</div><div class="label">Rechazadas</div></div>
-    `;
+    // Pulsar un contador filtra por su estado; volver a pulsarlo quita el filtro
+    function contador(etiqueta, estado) {
+        const boton = crearBoton("", estado ? "stat stat-" + estado : "stat", () => {
+            estadoFiltrado = estadoFiltrado === estado ? null : estado;
+            aplicarFiltros();
+        });
+        if (estado) {
+            boton.dataset.estado = estado;
+        }
+        const num = document.createElement("div");
+        num.className = "num";
+        num.textContent = estado ? contar(estado) : datos.length;
+        const label = document.createElement("div");
+        label.className = "label";
+        label.textContent = etiqueta;
+        boton.append(num, label);
+        return boton;
+    }
+
+    const stats = document.getElementById("stats");
+    const nuevos = [
+        contador("Total", null),
+        contador("Ofertas", "oferta"),
+        contador("Entrevistas", "entrevista"),
+        contador("Rechazadas", "rechazada")
+    ];
+    stats.replaceChildren(...nuevos);
 }
 
 // --- Validación del formulario ---
@@ -283,6 +332,7 @@ btnNueva.onclick = function() {
     }
 };
 document.getElementById("btn-cancelar").onclick = cerrarFormulario;
+buscador.oninput = aplicarFiltros;
 formulario.onsubmit = guardarCandidatura;
 formulario.onkeydown = evento => {
     if (evento.key === "Escape") {

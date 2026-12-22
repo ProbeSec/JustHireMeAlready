@@ -91,9 +91,38 @@ h2 {
     letter-spacing: 1px;
 }
 
-.stat-oferta     { border-left-color: #3fb950; }
-.stat-entrevista { border-left-color: #e3b341; }
-.stat-rechazada  { border-left-color: var(--rojo); }
+.stat-oferta     { --color: #3fb950; }
+.stat-entrevista { --color: #e3b341; }
+.stat-rechazada  { --color: var(--rojo); }
+
+/* Los contadores son botones: pulsarlos filtra el listado */
+button.stat {
+    text-align: left;
+    border-left-color: var(--color, var(--azul));
+}
+
+button.stat:hover {
+    border-left-color: var(--color, var(--azul));
+}
+
+button.stat[aria-pressed="true"] {
+    border-color: var(--color);
+    box-shadow: 0 0 0 2px var(--color);
+    background-color: #21262d;
+}
+
+#buscador {
+    width: 100%;
+    max-width: 360px;
+    margin-bottom: 16px;
+    padding: 9px 11px;
+    background-color: var(--panel);
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    color: var(--texto);
+    font: inherit;
+    font-size: 14px;
+}
 
 #aviso {
     margin: 18px 0 0;
@@ -454,6 +483,12 @@ td a:hover {
     form select {
         font-size: 16px;
         min-height: 44px;
+    }
+
+    #buscador {
+        max-width: none;
+        min-height: 44px;
+        font-size: 16px;
     }
 
     button,
