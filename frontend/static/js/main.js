@@ -171,6 +171,9 @@ function mensajeDeError(campo) {
     if (campo.required && !valor) {
         return campo.type === "date" ? "Indica una fecha válida." : "Este campo es obligatorio.";
     }
+    if (campo.maxLength > 0 && valor.length > campo.maxLength) {
+        return "Máximo " + campo.maxLength + " caracteres.";
+    }
     if (campo.id === "link_oferta" && valor && !/^https?:\/\//i.test(valor)) {
         return "Debe empezar por http:// o https://";
     }

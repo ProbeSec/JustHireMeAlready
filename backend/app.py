@@ -16,17 +16,22 @@ class EstadoEnum(str, Enum):
     rechazada = "rechazada"
     pendiente = "pendiente"
 
+# Longitud máxima, contada después de recortar los espacios
+MAX_TEXTO = 100
+MAX_LINK = 2000
+
 # Texto obligatorio: se recortan los espacios y no puede quedar vacío
-TextoObligatorio = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+TextoObligatorio = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=MAX_TEXTO)]
 # Texto opcional: puede quedar vacío (el frontend muestra un comodín)
-TextoOpcional = Annotated[str, StringConstraints(strip_whitespace=True)]
+TextoOpcional = Annotated[str, StringConstraints(strip_whitespace=True, max_length=MAX_TEXTO)]
+TextoLink = Annotated[str, StringConstraints(strip_whitespace=True, max_length=MAX_LINK)]
 
 class CandidaturaNueva(BaseModel):
     estado: EstadoEnum
     fecha_peticion: str
     empresa: TextoObligatorio
     puesto: TextoObligatorio
-    link_oferta: TextoOpcional
+    link_oferta: TextoLink
     portal: TextoOpcional
     ubicacion: TextoOpcional
     modalidad: TextoOpcional

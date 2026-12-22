@@ -24,11 +24,11 @@
             <h2 id="form-titulo">Nueva candidatura</h2>
 
             <label>Empresa *
-                <input type="text" id="empresa" required placeholder="Ej: Indra">
+                <input type="text" id="empresa" maxlength="100" required placeholder="Ej: Indra">
             </label>
 
             <label>Puesto *
-                <input type="text" id="puesto" required placeholder="Ej: SOC Analyst">
+                <input type="text" id="puesto" maxlength="100" required placeholder="Ej: SOC Analyst">
             </label>
 
             <label>Estado
@@ -47,7 +47,7 @@
             </label>
 
             <label>Ubicación
-                <input type="text" id="ubicacion" placeholder="Ej: A Coruña">
+                <input type="text" id="ubicacion" maxlength="100" placeholder="Ej: A Coruña">
             </label>
 
             <label>Modalidad
@@ -72,7 +72,7 @@
             </label>
 
             <label>Link
-                <input type="url" id="link_oferta" placeholder="https://...">
+                <input type="url" id="link_oferta" maxlength="2000" placeholder="https://...">
             </label>
 
             <p class="form-nota">* Obligatorio. El resto se puede dejar en blanco.</p>

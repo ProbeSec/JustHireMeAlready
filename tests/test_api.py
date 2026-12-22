@@ -107,6 +107,16 @@ class PruebasApi(unittest.TestCase):
         for enlace in ("", "http://example.com", "HTTPS://example.com"):
             self.assertEqual(self.pedir("POST", "/candidaturas", {**VALIDA, "link_oferta": enlace})[0], 200, enlace)
 
+    def test_longitud_maxima(self):
+        base_link = "https://example.com/"
+        for campo in ("empresa", "puesto", "portal", "ubicacion", "modalidad"):
+            self.assertEqual(self.pedir("POST", "/candidaturas", {**VALIDA, campo: "a" * 100})[0], 200, campo)
+            self.assertEqual(self.pedir("POST", "/candidaturas", {**VALIDA, campo: "a" * 101})[0], 422, campo)
+        link = base_link + "a" * (2000 - len(base_link))
+        self.assertEqual(self.pedir("POST", "/candidaturas", {**VALIDA, "link_oferta": link})[0], 200)
+        self.comprobar_rechazo(link_oferta=link + "a")
+        self.comprobar_rechazo(empresa="a" * 101)
+
     def test_id_existente(self):
         id = self.crear()
         ruta = f"/candidaturas/{id}"
