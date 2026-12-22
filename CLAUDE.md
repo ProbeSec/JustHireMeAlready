@@ -27,6 +27,8 @@ docker build -t justhiremealready .
 docker run -p 8000:8000 -v justhiremealready-data:/app/data justhiremealready
 ```
 
+The VPS deployment uses `compose.yaml` (Tailscale-only, non-root UID `10642`); the guide is `docs/despliegue.md`. A volume created by an older root image must be `chown`ed to that UID.
+
 There is no build step, linter or test suite. The `test_*` functions in `backend/db.py` are manual scratch helpers, and `python db.py` inserts sample rows into whatever database `DB_PATH` points to.
 
 ## Architecture
