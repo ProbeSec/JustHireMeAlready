@@ -152,15 +152,61 @@ function pintarEstadisticas(datos) {
     `;
 }
 
+// --- Validación del formulario ---
+
+function mensajeDeError(campo) {
+    const valor = campo.value.trim();
+    if (campo.required && !valor) {
+        return campo.type === "date" ? "Indica una fecha válida." : "Este campo es obligatorio.";
+    }
+    if (campo.id === "link_oferta" && valor && !/^https?:\/\//i.test(valor)) {
+        return "Debe empezar por http:// o https://";
+    }
+    return "";
+}
+
+function limpiarErrores() {
+    formulario.querySelectorAll(".error").forEach(error => error.remove());
+    formulario.querySelectorAll("[aria-invalid]").forEach(campo => campo.removeAttribute("aria-invalid"));
+}
+
+// Muestra cada error debajo de su campo y devuelve true si no hay ninguno
+function validarFormulario() {
+    limpiarErrores();
+    let primero = null;
+
+    CAMPOS.forEach(function(id) {
+        const campo = document.getElementById(id);
+        const mensaje = mensajeDeError(campo);
+        if (mensaje) {
+            const error = document.createElement("span");
+            error.className = "error";
+            error.textContent = mensaje;
+            campo.after(error);
+            campo.setAttribute("aria-invalid", "true");
+            primero = primero || campo;
+        }
+    });
+
+    if (primero) {
+        primero.focus();
+    }
+    return !primero;
+}
+
 // --- Formulario desplegable (alta y edición) ---
 
 function abrirFormulario(candidatura) {
     formulario.reset();
+    limpiarErrores();
     idEnEdicion = candidatura ? candidatura[0] : null;
 
     if (candidatura) {
         // Las columnas 1 a 8 de la fila siguen el mismo orden que CAMPOS
         CAMPOS.forEach((campo, i) => document.getElementById(campo).value = candidatura[i + 1]);
+    } else {
+        // Fecha de hoy por defecto, en hora local y formato AAAA-MM-DD
+        document.getElementById("fecha_peticion").value = new Date().toLocaleDateString("sv-SE");
     }
 
     document.getElementById("form-titulo").textContent = candidatura ? "Editar candidatura" : "Nueva candidatura";
@@ -180,9 +226,12 @@ function cerrarFormulario() {
 
 async function guardarCandidatura(evento) {
     evento.preventDefault();
+    if (!validarFormulario()) {
+        return;
+    }
 
     const datos = {};
-    CAMPOS.forEach(campo => datos[campo] = document.getElementById(campo).value);
+    CAMPOS.forEach(campo => datos[campo] = document.getElementById(campo).value.trim());
 
     const boton = document.getElementById("btn-guardar");
     boton.disabled = true;   // evita altas duplicadas por doble clic

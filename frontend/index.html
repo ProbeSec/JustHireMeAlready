@@ -23,12 +23,12 @@
         <form id="form-candidatura" novalidate hidden>
             <h2 id="form-titulo">Nueva candidatura</h2>
 
-            <label>Empresa
-                <input type="text" id="empresa" placeholder="Ej: Indra">
+            <label>Empresa *
+                <input type="text" id="empresa" required placeholder="Ej: Indra">
             </label>
 
-            <label>Puesto
-                <input type="text" id="puesto" placeholder="Ej: SOC Analyst">
+            <label>Puesto *
+                <input type="text" id="puesto" required placeholder="Ej: SOC Analyst">
             </label>
 
             <label>Estado
@@ -42,8 +42,8 @@
                 </select>
             </label>
 
-            <label>Fecha
-                <input type="date" id="fecha_peticion">
+            <label>Fecha *
+                <input type="date" id="fecha_peticion" required>
             </label>
 
             <label>Ubicación
@@ -72,6 +72,8 @@
             <label>Link
                 <input type="url" id="link_oferta" placeholder="https://...">
             </label>
+
+            <p class="form-nota">* Obligatorio. El resto se puede dejar en blanco.</p>
 
             <div class="form-acciones">
                 <button type="button" id="btn-cancelar">Cancelar</button>

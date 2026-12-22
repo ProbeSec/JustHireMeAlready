@@ -1,6 +1,8 @@
-from fastapi import FastAPI
-from pydantic import BaseModel
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, StringConstraints, field_validator
 from enum import Enum
+from datetime import date
+from typing import Annotated
 import db
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -14,15 +16,32 @@ class EstadoEnum(str, Enum):
     rechazada = "rechazada"
     pendiente = "pendiente"
 
+# Texto obligatorio: se recortan los espacios y no puede quedar vacío
+TextoObligatorio = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+# Texto opcional: puede quedar vacío (el frontend muestra un comodín)
+TextoOpcional = Annotated[str, StringConstraints(strip_whitespace=True)]
+
 class CandidaturaNueva(BaseModel):
     estado: EstadoEnum
     fecha_peticion: str
-    empresa: str
-    puesto: str
-    link_oferta: str
-    portal: str
-    ubicacion: str
-    modalidad: str
+    empresa: TextoObligatorio
+    puesto: TextoObligatorio
+    link_oferta: TextoOpcional
+    portal: TextoOpcional
+    ubicacion: TextoOpcional
+    modalidad: TextoOpcional
+
+    @field_validator("fecha_peticion")
+    @classmethod
+    def validar_fecha(cls, valor):
+        return date.fromisoformat(valor).isoformat()   # falla si no es una fecha real
+
+    @field_validator("link_oferta")
+    @classmethod
+    def validar_link(cls, valor):
+        if valor and not valor.lower().startswith(("http://", "https://")):
+            raise ValueError("el link debe empezar por http:// o https://")
+        return valor
 
 class EstadoUpdate(BaseModel):
     estado: EstadoEnum
@@ -38,6 +57,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+def no_encontrada():
+    return HTTPException(status_code=404, detail="Candidatura no encontrada")
 
 # --- ENDPOINTS ---
 # (el endpoint home se ha eliminado: ahora la raíz "/" la sirve StaticFiles con index.html)
@@ -55,23 +77,29 @@ def crear_candidatura(candidatura: CandidaturaNueva):
 
 @app.get("/candidaturas/{id}")
 def buscar_candidatura(id: str):
-    return db.get_by_id(id)
+    candidatura = db.get_by_id(id)
+    if candidatura is None:
+        raise no_encontrada()
+    return candidatura
 
 @app.put("/candidaturas/{id}")
 def editar_candidatura_estado(id: str, datos: EstadoUpdate):
-    db.update_estado(id, datos.estado)
+    if not db.update_estado(id, datos.estado):
+        raise no_encontrada()
     return {"mensaje": "Candidatura modificada"}
 
 @app.patch("/candidaturas/{id}")
 def editar_candidatura_completa(id: str, datos: CandidaturaNueva):
-    db.update_candidatura(id, datos.estado, datos.fecha_peticion, datos.empresa,
-                          datos.puesto, datos.link_oferta, datos.portal,
-                          datos.ubicacion, datos.modalidad)
+    if not db.update_candidatura(id, datos.estado, datos.fecha_peticion, datos.empresa,
+                                 datos.puesto, datos.link_oferta, datos.portal,
+                                 datos.ubicacion, datos.modalidad):
+        raise no_encontrada()
     return {"mensaje": "Candidatura modificada totalmente"}
 
 @app.delete("/candidaturas/{id}")
 def borrar_candidatura(id: str):
-    db.soft_delete_candidatura(id)
+    if not db.soft_delete_candidatura(id):
+        raise no_encontrada()
     return {"mensaje": "Candidatura eliminada"}
 
 # StaticFiles al final: sirve el frontend. Es "atrapa-todo", por eso va tras los endpoints.

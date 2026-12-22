@@ -66,7 +66,7 @@ def get_by_id(uuid):
     cursor = conn.cursor() # Crea un cursor
     cursor.execute(
         """
-        SELECT * FROM candidaturas WHERE uuid = ?
+        SELECT * FROM candidaturas WHERE uuid = ? AND deleted = 0
         """,
         (uuid,)
     ) # Obtiene los datos de la base de datos utilizando como filtro de búsqueda el uuid proporcionado
@@ -77,38 +77,41 @@ def get_by_id(uuid):
 # Función para actualizar el estado de una candidatura
 def update_estado(uuid, estado):
     conn = con_base_datos() # Ejecuta la función de conexión a la base de de datos
-    conn.execute (
+    cursor = conn.execute (
         """
-        UPDATE candidaturas SET estado = ?, updated_at = datetime('now') WHERE uuid = ?
+        UPDATE candidaturas SET estado = ?, updated_at = datetime('now') WHERE uuid = ? AND deleted = 0
         """,
         (estado, uuid,)
     ) # Actualiza el estado de una candidatura usando como filtro el uuid
     conn.commit() # Aplica los cambios
     conn.close() # Cierra la conexión a la base de datos
+    return cursor.rowcount > 0 # False si no existe o está borrada
 
 # Funcioón para actualizar una candidatura entera
 def update_candidatura(uuid, estado, fecha_peticion, empresa, puesto, link_oferta, portal, ubicacion, modalidad):
     conn = con_base_datos() # Ejecuta la función de conexión a la base de de datos
-    conn.execute (
+    cursor = conn.execute (
         """
-        UPDATE candidaturas SET estado = ?, fecha_peticion = ?, empresa = ?, puesto = ?, link_oferta = ?, portal = ?, ubicacion = ?, modalidad = ?, updated_at = datetime('now') WHERE uuid = ?
+        UPDATE candidaturas SET estado = ?, fecha_peticion = ?, empresa = ?, puesto = ?, link_oferta = ?, portal = ?, ubicacion = ?, modalidad = ?, updated_at = datetime('now') WHERE uuid = ? AND deleted = 0
         """,
         (estado, fecha_peticion, empresa, puesto, link_oferta, portal, ubicacion, modalidad, uuid,)
     ) # Permite actualizar todos los datos de una candidatura
     conn.commit() # Aplica los cambios
     conn.close() # Cierra la conexión a la base de datos
+    return cursor.rowcount > 0 # False si no existe o está borrada
 
 # Función para borrar una candidatura
 def soft_delete_candidatura (uuid):
     conn = con_base_datos() # Ejecuta la función de conexión a la base de de datos
-    conn.execute (
+    cursor = conn.execute (
         """
-        UPDATE candidaturas SET deleted = 1, updated_at = datetime ('now') WHERE uuid = ?
+        UPDATE candidaturas SET deleted = 1, updated_at = datetime ('now') WHERE uuid = ? AND deleted = 0
         """,
         (uuid,)
     ) # Borra una candidatura con borrado lógico
     conn.commit() # Aplica los cambios
     conn.close () # Cierra la conexión a la base de datos
+    return cursor.rowcount > 0 # False si no existe o está borrada
 
 
 # Campo de pruebas

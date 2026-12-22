@@ -293,3 +293,20 @@ td a:hover {
 .estado-oferta      { background: #2ea04333; color: #3fb950; border: 1px solid #2ea04366; }
 .estado-rechazada   { background: #f8514933; color: #f85149; border: 1px solid #f8514966; }
 .estado-pendiente   { background: #8b949e33; color: #8b949e; border: 1px solid #8b949e66; }
+
+/* --- Validación y comodines --- */
+.form-nota {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: 12px;
+    color: var(--tenue);
+}
+
+[aria-invalid="true"] {
+    border-color: var(--rojo) !important;
+}
+
+.error {
+    color: var(--rojo);
+    font-size: 12px;
+}
