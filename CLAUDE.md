@@ -35,8 +35,11 @@ There is no build step, linter or test suite. The `test_*` functions in `backend
 - `backend/app.py` holds the Pydantic models and endpoints, and serves the frontend through a catch-all `StaticFiles` mount at `/`. New routes must be declared **above** that mount.
 - The frontend is same-origin and calls the API with relative URLs. The CORS whitelist (`127.0.0.1:5500`) and the README's Live Server instructions predate this; opening the frontend through Live Server no longer reaches the API.
 
+- `mcp_server/server.py` is a local MCP server (stdio). It calls the HTTP API (`JHMA_API_URL`, no default), never the database, so the app must be running. Its dependencies are in `mcp_server/requirements.txt`, outside the Docker image. Tests: `python -m unittest discover mcp_server`.
+
 ### Cross-file contracts
 
+- `mcp_server/server.py` repeats the `estado` values (`Estado`), the column order (`COLUMNAS`) and the fields of `CandidaturaNueva`.
 - **Rows are positional.** `get_all`/`get_by_id` use `SELECT *` and return tuples, so the API emits JSON arrays and `frontend/static/js/main.js` reads them by index (`c[1]` = estado, `c[3]` = empresa, ...). Changing column order or adding columns mid-table affects the frontend.
 - **The set of `estado` values is duplicated** in `EstadoEnum` (`app.py`), the `CHECK` constraint (`db.py`), the `<select>` in `index.html`, the prompts in `main.js` and the badge classes in `style.css`.
 - **There are no migrations.** `init_db` uses `CREATE TABLE IF NOT EXISTS`, so schema changes do not reach an existing database.

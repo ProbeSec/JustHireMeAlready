@@ -65,6 +65,38 @@ La API se queda en `http://127.0.0.1:8000` y su documentación en `http://127.0.
 
 Para el frontend, abre `frontend/index.html` (por ejemplo con la extensión Live Server de VSCode).
 
+## Usarlo con Claude (MCP)
+
+`mcp_server/server.py` es un servidor MCP local (stdio) para listar, ver, añadir, editar, cambiar de estado y eliminar candidaturas desde Claude. Usa la API HTTP, así que **la app tiene que estar arrancada**. La URL se indica en la variable de entorno `JHMA_API_URL` (obligatoria).
+
+```bash
+# Con el entorno virtual activado, desde la raíz del repo
+pip install -r mcp_server/requirements.txt
+python -m unittest discover mcp_server   # pruebas
+```
+
+**Claude Code** (PowerShell, desde la raíz del repo):
+
+```powershell
+claude mcp add --scope user --env JHMA_API_URL=http://127.0.0.1:8000 --transport stdio justhiremealready -- "$PWD\venv\Scripts\python.exe" "$PWD\mcp_server\server.py"
+```
+
+**Claude Desktop** (Ajustes → Desarrollador → Editar configuración), con tus rutas absolutas:
+
+```json
+{
+  "mcpServers": {
+    "justhiremealready": {
+      "command": "C:\\ruta\\al\\repo\\venv\\Scripts\\python.exe",
+      "args": ["C:\\ruta\\al\\repo\\mcp_server\\server.py"],
+      "env": { "JHMA_API_URL": "http://127.0.0.1:8000" }
+    }
+  }
+}
+```
+
+Ten en cuenta que las candidaturas que Claude consulte se envían a Anthropic como parte de la conversación.
+
 ## Estado
 
 En desarrollo. Lo esencial ya funciona; queda desplegarlo y pulir la interfaz para móvil.
