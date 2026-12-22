@@ -29,7 +29,7 @@ docker run -p 8000:8000 -v justhiremealready-data:/app/data justhiremealready
 
 The VPS deployment uses `compose.yaml` (Tailscale-only, non-root UID `10642`); the guide is `docs/despliegue.md`. A volume created by an older root image must be `chown`ed to that UID.
 
-There is no build step, linter or test suite. The `test_*` functions in `backend/db.py` are manual scratch helpers, and `python db.py` inserts sample rows into whatever database `DB_PATH` points to.
+There is no build step or linter. Tests: `python -m unittest discover tests` (API) and `python -m unittest discover mcp_server` (MCP).
 
 ## Architecture
 
@@ -56,8 +56,7 @@ There is no build step, linter or test suite. The `test_*` functions in `backend
 
 - `main.js` interpolates stored values into `innerHTML` (including the link `href`), so it is open to stored XSS. Free-text fields are only type-checked as `str` on the server.
 - `get_by_id` also returns soft-deleted rows, and requests for unknown ids still succeed.
-- `frontend/manifest.json` and `frontend/service-worker.js` are empty placeholders.
-- The Dockerfile installs from `backend/requirements.txt`; the root `requirements.txt` is a duplicate. Both are UTF-16 encoded.
+- The Dockerfile installs from `backend/requirements.txt`, which is UTF-16 encoded.
 
 ## Rules
 - Never read or modify .db files; use made-up data.
