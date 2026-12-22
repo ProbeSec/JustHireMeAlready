@@ -1,0 +1,36 @@
+# Despliegue en el VPS. Guía: docs/despliegue.md
+name: justhiremealready
+
+services:
+  app:
+    build:
+      context: .
+      args:
+        JHMA_UID: ${JHMA_UID:-10642}
+    image: justhiremealready:local
+    user: "${JHMA_UID:-10642}:${JHMA_UID:-10642}"
+    ports:
+      # Solo en la IP de Tailscale. Sin valor por defecto: si falta, compose falla
+      - "${JHMA_TAILSCALE_IP:?Define JHMA_TAILSCALE_IP en .env}:8000:8000"
+    volumes:
+      - datos:/app/data
+    networks:
+      - red
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+    mem_limit: 256m
+    memswap_limit: 256m   # igual que mem_limit: sin swap adicional
+    pids_limit: 100
+    restart: unless-stopped
+
+volumes:
+  datos:
+
+networks:
+  red:
+    driver: bridge

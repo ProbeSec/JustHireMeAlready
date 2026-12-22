@@ -1,0 +1,8 @@
+# Lista blanca: a la imagen solo entran el backend y el frontend
+*
+!backend
+!frontend
+# Nunca bases de datos ni cachés, estén en la carpeta que estén
+**/*.db
+**/*.db-*
+**/__pycache__
